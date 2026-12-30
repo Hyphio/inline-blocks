@@ -1,0 +1,25 @@
+{
+  "name": "emdash-plugin-inline-blocks",
+  "version": "0.1.0",
+  "description": "Inline block editing for EmDash: click a text inside a page block and edit it right on the page.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": { "types": "./dist/index.d.mts", "default": "./dist/index.mjs" },
+    "./plugin": "./dist/plugin.mjs"
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepare": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "prepack": "npm test && npm run build"
+  },
+  "peerDependencies": { "emdash": "^1.8.0" },
+  "engines": { "node": ">=22.13" },
+  "keywords": ["emdash", "emdash-plugin", "visual-editing", "inline-editing", "blocks"],
+  "author": "Hyphio <https://hyphio.com>",
+  "homepage": "https://github.com/Hyphio/emdash-plugin-inline-blocks",
+  "repository": { "type": "git", "url": "git+https://github.com/Hyphio/emdash-plugin-inline-blocks.git" },
+  "bugs": { "url": "https://github.com/Hyphio/emdash-plugin-inline-blocks/issues" }
+}
