@@ -1,6 +1,6 @@
 {
   "name": "inline-blocks",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Inline block editing for EmDash: click a text inside a page block and edit it right on the page.",
   "type": "module",
   "license": "MIT",

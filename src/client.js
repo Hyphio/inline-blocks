@@ -80,7 +80,8 @@
 	let editing = null;
 	let queue = Promise.resolve(); // one save at a time: each writes the whole blocks field
 
-	/** The places of a container that show text: single text nodes, and elements made only of paragraphs or line breaks. */
+	/** The places of a container that show text: single text nodes, and elements made only of paragraphs, line breaks or
+	 *  plain spans (themes that wrap each line of a text in one; `split`). */
 	function placesIn(container) {
 		const places = [];
 		const mine = (element) => element.closest("[data-emdash-ref]") === container && !element.closest("script,style,noscript,svg,select,textarea,astro-island");
@@ -88,9 +89,9 @@
 		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
 			if (node.nodeType === Node.TEXT_NODE) {
 				if (node.data.trim() && mine(node.parentElement)) places.push({ text: node.data, node });
-			} else if (node.children.length && mine(node) && [...node.children].every((child) => (child.tagName === "P" && !child.children.length) || child.tagName === "BR")) {
+			} else if (node.children.length && mine(node) && [...node.children].every((child) => child.tagName === "BR" || (!child.children.length && (child.tagName === "P" || child.tagName === "SPAN")))) {
 				const parts = [...node.childNodes].filter((child) => child.textContent.trim());
-				if (parts.length > 1) places.push({ text: node.textContent, node });
+				if (parts.length > 1) places.push({ text: node.textContent, node, split: [...node.children].some((child) => child.tagName === "SPAN") });
 			}
 		}
 		return places;
@@ -100,6 +101,8 @@
 		const blocks = (await read(urlOf(entry))).item?.data?.[entry.field];
 		if (!Array.isArray(blocks)) return;
 		for (const { ref, place } of pair(textsOf(blocks), placesIn(container))) {
+			// Spans that are not the lines of one text are styling: joining them would lose it.
+			if (place.split && !ref.text.includes("\n")) continue;
 			let element = place.node;
 			if (element.nodeType === Node.TEXT_NODE) {
 				element = place.node.parentElement;
@@ -111,7 +114,7 @@
 				}
 			}
 			element.setAttribute(MARK, "");
-			marks.set(element, { entry, ref });
+			marks.set(element, { entry, ref, shape: shapeOf(element) });
 		}
 	}
 
@@ -151,16 +154,27 @@
 	/** Several lines only where the stored text has them. */
 	const isLong = (ref) => ref.text.includes("\n");
 
-	function show(element, text, long) {
-		if (!long || !element.dataset.paragraphs) {
+	/** How the theme draws the lines of a text, so a saved one looks the same before the next reload. */
+	function shapeOf(element) {
+		const child = (name) => element.querySelector(`:scope > ${name}`);
+		if (element.querySelector("p")) return { tag: "p" };
+		if (child("span")) return { tag: "span", className: child("span").className };
+		return child("br") ? { tag: "br" } : null;
+	}
+
+	function show(element, text, shape) {
+		const lines = text.split(shape?.tag === "p" ? /\n\s*\n/ : "\n").map((part) => part.trim()).filter(Boolean);
+		if (!shape || (shape.tag !== "p" && lines.length < 2 && shape.tag !== "span")) {
 			element.textContent = text;
 			return;
 		}
 		element.replaceChildren(
-			...text.split(/\n\s*\n/).filter((part) => part.trim()).map((part) => {
-				const paragraph = document.createElement("p");
-				paragraph.textContent = part.trim();
-				return paragraph;
+			...lines.flatMap((line, index) => {
+				if (shape.tag === "br") return index ? [document.createElement("br"), line] : [line];
+				const node = document.createElement(shape.tag);
+				if (shape.className) node.className = shape.className;
+				node.textContent = line;
+				return index && shape.tag === "span" ? [" ", node] : [node];
 			}),
 		);
 	}
@@ -171,7 +185,9 @@
 		const mark = marks.get(element);
 		const { ref } = mark;
 		const long = isLong(ref);
-		if (element.querySelector("p")) element.dataset.paragraphs = "1";
+		// The page's own elements for the stored text, put back as they were when nothing changes.
+		if (mark.failed === undefined) mark.nodes = [...element.childNodes];
+		const restore = () => element.replaceChildren(...mark.nodes);
 		editing = element;
 		// Words of a save that failed are kept, so leaving the text tries again.
 		element.textContent = mark.failed ?? ref.text;
@@ -208,11 +224,11 @@
 			element.style.whiteSpace = "";
 			editing = null;
 			if (cancelled || next === ref.text.trim()) {
-				show(element, ref.text, long);
+				restore();
 				tell("emdash:save", { state: "idle" });
 				return;
 			}
-			show(element, next, long);
+			show(element, next, mark.shape);
 			tell("emdash:save", { state: "saving" });
 			const done = queue.then(async () => {
 				const result = await save(mark, next).catch(() => "error");
@@ -223,7 +239,7 @@
 					return;
 				}
 				tell("emdash:save", { state: "error" });
-				if (!next) return show(element, ref.text, long); // most likely a required text: put it back
+				if (!next) return restore(); // most likely a required text: put it back
 				mark.failed = next;
 				element.setAttribute("data-inline-failed", "");
 				if (result === "changed") alert(CHANGED);

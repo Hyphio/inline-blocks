@@ -6,7 +6,7 @@ import client from "./client.js?raw";
 export function createPlugin() {
 	return definePlugin({
 		id: "inline-blocks",
-		version: "0.1.0",
+		version: "0.1.1",
 		capabilities: ["hooks.page-fragments:register"],
 		hooks: {
 			// editMode is true only for a signed-in editor who turned editing on: visitors get nothing.
