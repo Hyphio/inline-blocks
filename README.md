@@ -16,10 +16,12 @@ Texts stored with line breaks keep Enter for a new line: click elsewhere to save
 
 ## Install
 
-This is a native plugin: it adds a script to the page, which sandboxed registry plugins may not do. Add it to your site's code:
+This is a native plugin: it adds a script to the page, which sandboxed registry plugins may not do. It is not on npm yet. Pack it in your site's folder and install the file (commit the `.tgz`, so your deploys find it):
 
 ```sh
-npm install github:Hyphio/emdash-plugin-inline-blocks
+git clone https://github.com/Hyphio/emdash-plugin-inline-blocks
+npm pack ./emdash-plugin-inline-blocks
+npm install ./emdash-plugin-inline-blocks-0.1.0.tgz
 ```
 
 ```js
