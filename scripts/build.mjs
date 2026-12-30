@@ -20,7 +20,7 @@ write(
 		description: "Edit the text of blocks right on the page.",
 		version: "${version}",
 		format: "native",
-		entrypoint: "emdash-plugin-inline-blocks/plugin",
+		entrypoint: "inline-blocks/plugin",
 		capabilities: ["hooks.page-fragments:register"],
 	};
 }

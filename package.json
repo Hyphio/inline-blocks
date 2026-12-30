@@ -1,5 +1,5 @@
 {
-  "name": "emdash-plugin-inline-blocks",
+  "name": "inline-blocks",
   "version": "0.1.0",
   "description": "Inline block editing for EmDash: click a text inside a page block and edit it right on the page.",
   "type": "module",
@@ -19,7 +19,7 @@
   "engines": { "node": ">=22.13" },
   "keywords": ["emdash", "emdash-plugin", "visual-editing", "inline-editing", "blocks"],
   "author": "Hyphio <https://hyphio.com>",
-  "homepage": "https://github.com/Hyphio/emdash-plugin-inline-blocks",
-  "repository": { "type": "git", "url": "git+https://github.com/Hyphio/emdash-plugin-inline-blocks.git" },
-  "bugs": { "url": "https://github.com/Hyphio/emdash-plugin-inline-blocks/issues" }
+  "homepage": "https://github.com/Hyphio/inline-blocks",
+  "repository": { "type": "git", "url": "git+https://github.com/Hyphio/inline-blocks.git" },
+  "bugs": { "url": "https://github.com/Hyphio/inline-blocks/issues" }
 }

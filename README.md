@@ -19,14 +19,14 @@ Texts stored with line breaks keep Enter for a new line: click elsewhere to save
 This is a native plugin: it adds a script to the page, which sandboxed registry plugins may not do. It is not on npm yet. Pack it in your site's folder and install the file (commit the `.tgz`, so your deploys find it):
 
 ```sh
-git clone https://github.com/Hyphio/emdash-plugin-inline-blocks
-npm pack ./emdash-plugin-inline-blocks
-npm install ./emdash-plugin-inline-blocks-0.1.0.tgz
+git clone https://github.com/Hyphio/inline-blocks
+npm pack ./inline-blocks
+npm install ./inline-blocks-0.1.0.tgz
 ```
 
 ```js
 // astro.config.mjs
-import inlineBlocks from "emdash-plugin-inline-blocks";
+import inlineBlocks from "inline-blocks";
 
 emdash({ plugins: [inlineBlocks()] });
 ```
